@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the make.fun news-image entry: a 1024x1024 broadsheet front page.
 
-Covers the world news of Wednesday 25 November 2026.
+Covers the world news of Thursday 26 November 2026.
 
 Fully deterministic: fixed layout, fixed fonts, no randomness, no clock reads.
 Output: entry.png (RGB, 1024x1024) in the repository root.
@@ -16,13 +16,13 @@ M = 44
 CONTENT_W = W - 2 * M
 
 PAPER = (250, 247, 239)
-INK = (26, 24, 21)
-GREY = (92, 88, 80)
+INK = (24, 22, 19)
+GREY = (86, 82, 74)
 LIGHT = (172, 166, 154)
-HAIR = (203, 197, 185)
+HAIR = (204, 198, 186)
 RED = (158, 32, 38)
-TINT = (243, 238, 227)
-WHITE = (252, 250, 245)
+TINT = (242, 236, 224)
+WHITE = (253, 251, 246)
 
 FONT_DIR = "/usr/share/fonts/truetype/liberation/"
 SERIF_BOLD = FONT_DIR + "LiberationSerif-Bold.ttf"
@@ -110,105 +110,133 @@ def main():
     # Masthead --------------------------------------------------------------
     kicker_f = F(SANS_BOLD, 11)
     draw_tracked_center(
-        d, 29, "THE GLOBAL EDITION  ·  WEDNESDAY, NOVEMBER 25, 2026", kicker_f, RED, 2.2
+        d, 28, "THE GLOBAL EDITION  ·  THURSDAY, NOVEMBER 26, 2026", kicker_f, RED, 2.2
     )
 
-    mast_f = F(SERIF_BOLD, 100)
+    mast_f = F(SERIF_BOLD, 96)
     mast = "THE WORLD"
-    d.text(((W - text_w(d, mast, mast_f)) / 2, 34), mast, font=mast_f, fill=INK)
-    rule(d, M, 132, W - M, INK, 2)
+    draw_tracked_center(d, 40, mast, mast_f, INK, 1.5)
+    rule(d, M, 146, W - M, INK, 2)
 
     # Dateline strip --------------------------------------------------------
-    d.rectangle([M, 140, W - M, 182], fill=TINT)
-    date_f = F(SANS_BOLD, 26)
-    d.text((M + 12, 147), "WEDNESDAY 25 NOVEMBER 2026", font=date_f, fill=INK)
+    d.rectangle([M, 152, W - M, 192], fill=TINT)
+    date_f = F(SANS_BOLD, 24)
+    d.text((M + 12, 158), "THURSDAY 26 NOVEMBER 2026", font=date_f, fill=INK)
 
     box_x1 = W - M - 4
-    box_x0 = box_x1 - 164
-    d.rectangle([box_x0, 143, box_x1, 179], fill=RED)
-    banner_f = F(SANS_BOLD, 22)
-    banner = "25 NOV 2026"
+    box_x0 = box_x1 - 166
+    d.rectangle([box_x0, 155, box_x1, 189], fill=RED)
+    banner_f = F(SANS_BOLD, 19)
+    banner = "26 NOV 2026"
     draw_tracked(
         d,
-        box_x0 + (box_x1 - box_x0 - tracked_w(d, banner, banner_f, 1.5)) / 2,
-        150,
+        box_x0 + (box_x1 - box_x0 - tracked_w(d, banner, banner_f, 1.4)) / 2,
+        161,
         banner,
         banner_f,
         WHITE,
-        1.5,
+        1.4,
     )
 
     meta_f = F(SANS, 11)
-    meta = "VOL. 1  ·  NO. 336"
-    draw_tracked(d, box_x0 - 12 - tracked_w(d, meta, meta_f, 0.8), 153,
+    meta = "VOL. 1  ·  NO. 335"
+    draw_tracked(d, box_x0 - 14 - tracked_w(d, meta, meta_f, 0.8), 165,
                  meta, meta_f, GREY, 0.8)
-    rule(d, M, 182, W - M, INK, 2)
-    rule(d, M, 187, W - M, HAIR, 1)
+    rule(d, M, 192, W - M, INK, 2)
+    rule(d, M, 197, W - M, HAIR, 1)
 
-    # Lead story ------------------------------------------------------------
+    # Lead story: Thanksgiving storms in the United States ------------------
+    lead_top = 206
+    lead_bottom = 456
+    d.rectangle([M, lead_top, W - M, lead_bottom], fill=WHITE, outline=HAIR, width=1)
+    d.rectangle([M, lead_top, M + 6, lead_bottom], fill=RED)
+
+    lead_x = M + 24
+    lead_w = W - M - 24 - lead_x
     lab_f = F(SANS_BOLD, 11)
-    draw_tracked(d, M, 201, "LEAD STORY  ·  WASHINGTON  ·  TRADE", lab_f, RED, 1.6)
+    draw_tracked(d, lead_x, lead_top + 12,
+                 "LEAD STORY  ·  UNITED STATES  ·  EXTREME WEATHER", lab_f, RED, 1.6)
 
     lead_f, lead_lines, lead_size = fit_headline(
         d,
-        "US IMPOSES SWEEPING NEW TARIFFS ON CHINA AND DOZENS OF TRADING PARTNERS",
+        "THANKSGIVING STORMS FLOOD US STREETS AND TEAR OFF ROOFS",
         SERIF_BOLD,
-        CONTENT_W,
+        lead_w,
         2,
-        44,
-        32,
+        50,
+        34,
     )
-    y = 219
-    lead_lh = int(lead_size * 1.08)
+    y = lead_top + 28
+    lead_lh = int(lead_size * 1.06)
     for line in lead_lines:
-        d.text((M, y), line, font=lead_f, fill=INK)
+        d.text((lead_x, y), line, font=lead_f, fill=INK)
         y += lead_lh
 
-    y += 6
+    y += 8
     deck_f = F(SERIF_IT, 17)
-    deck_text = (
-        "The new duties cover China and a long list of other trading partners. "
-        "The move sharply widens US tariffs on imported goods."
+    lead_deck = (
+        "Severe storms flooded streets and tore off roofs across the United States, "
+        "affecting hundreds of thousands as Thanksgiving weekend began."
     )
-    for line in wrap(d, deck_text, deck_f, 600):
-        d.text((M, y), line, font=deck_f, fill=GREY)
-        y += 21
+    for line in wrap(d, lead_deck, deck_f, 620):
+        d.text((lead_x, y), line, font=deck_f, fill=GREY)
+        y += 22
 
-    lead_bottom = y + 6
-    rule(d, M, lead_bottom, W - M, INK, 2)
+    # Lead fact band
+    band_top = lead_bottom - 56
+    d.rectangle([M + 7, band_top, W - M - 1, lead_bottom - 1], fill=TINT)
+    rule(d, lead_x, band_top, W - M - 24, HAIR, 1)
+
+    facts = [
+        ("SCALE", "Hundreds of thousands affected"),
+        ("DAMAGE", "Streets flooded, roofs torn off"),
+        ("TIMING", "As Thanksgiving weekend begins"),
+    ]
+    fact_gap = 26
+    fact_w = (lead_w - 2 * fact_gap) // 3
+    fact_lab_f = F(SANS_BOLD, 9)
+    fact_val_f = F(SANS_BOLD, 12)
+
+    for i, (label, value) in enumerate(facts):
+        x = lead_x + i * (fact_w + fact_gap)
+        if i > 0:
+            d.rectangle([x - fact_gap // 2, band_top + 7,
+                         x - fact_gap // 2, band_top + 44], fill=HAIR)
+        draw_tracked(d, x, band_top + 9, label, fact_lab_f, RED, 1.4)
+        d.text((x, band_top + 23), value, font=fact_val_f, fill=INK)
 
     # Story grid: 2 columns x 3 rows ---------------------------------------
     stories = [
-        ("EUROPE  ·  WAR",
-         "RUSSIA'S OWN FIGURES SHOW NEARLY 500,000 LOST IN UKRAINE WAR",
-         "Moscow's published toll nears half a million, as Ukraine says five Russian jets were hit in an airfield strike."),
-        ("MIDDLE EAST  ·  GAZA",
-         "ISRAELI STRIKE KILLS HAMAS SECURITY CHIEF AND FAMILY IN GAZA CITY",
-         "The senior official died with relatives in the strike, Palestinian officials and medics said."),
-        ("TECHNOLOGY  ·  LAW",
-         "US COURT FINDS HUAWEI GUILTY OF STEALING TRADE SECRETS",
-         "The verdict in a long-running case covers technology taken from US firms."),
-        ("AMERICAS  ·  COLOMBIA",
-         "POLICE STORM SIEGE AND FREE ALL 76 HOSTAGES AFTER 17 HOURS",
-         "Police ended the supermarket siege and freed every hostage after 17 hours."),
-        ("ASIA  ·  SPACE",
-         "CHINA LAUNCHES MISSION WITH FIRST PAKISTANI ASTRONAUT ABOARD",
-         "The Chinese crewed flight carries Pakistan's first astronaut, a landmark for the country's space programme."),
-        ("AFRICA  ·  SOUTH AFRICA",
-         "COURT LIFTS IMPEACHMENT THREAT AGAINST PRESIDENT RAMAPHOSA",
-         "The court rejected the move tied to the farmgate affair, easing pressure on the president."),
+        ("EUROPE  ·  GERMANY  ·  MIGRATION",
+         "BBC FINDS GERMAN BOAT DEALER LINKED TO CHANNEL SMUGGLING GANGS",
+         "Marvin Reuter is suspected of supplying the gangs; his extradition is contested."),
+        ("EUROPE  ·  SPAIN  ·  ENVIRONMENT",
+         "DIESEL TANKER CARRYING UP TO 7,000 TONNES CAPSIZES NEAR IBIZA",
+         "One person was killed and Spain is assessing environmental damage."),
+        ("EUROPE  ·  FRANCE  ·  COURTS",
+         "DEPARDIEU TO FACE TRIAL IN PARIS OVER 2018 RAPE ALLEGATION",
+         "The actor is accused by actress Charlotte Arnould; a trial is now ordered."),
+        ("MIDDLE EAST  ·  KUWAIT  ·  SECURITY",
+         "TWO ITALIANS KILLED IN KUWAIT STRIKE AS IRAN DENIES ROLE",
+         "The technicians worked for Germany's Rheinmetall, reports say."),
+        ("AFRICA  ·  HEALTH  ·  HIV",
+         "CHEAPER TWICE-YEARLY HIV JAB REACHES AFRICA",
+         "The lenacapavir injection brings hope of protection for millions."),
+        ("ASIA  ·  MYANMAR  ·  JUSTICE",
+         "MYANMAR REFUSES TO COMPLY WITH PARTS OF ICJ GENOCIDE RULING",
+         "The UN court's order concerns the Rohingya; Myanmar will not follow it in full."),
     ]
 
-    grid_top = lead_bottom + 12
-    grid_bottom = 848
-    col_gap = 38
+    grid_top = 462
+    grid_bottom = 826
+    col_gap = 40
     col_w = (CONTENT_W - col_gap) // 2
     col_x = [M, M + col_w + col_gap]
     rows = 3
     row_h = (grid_bottom - grid_top) // rows
 
-    s_lab_f = F(SANS_BOLD, 11)
-    s_deck_f = F(SERIF, 15)
+    s_lab_f = F(SANS_BOLD, 10)
+    s_deck_f = F(SERIF, 14)
 
     for idx, (label, headline, deck_text) in enumerate(stories):
         col = idx % 2
@@ -216,65 +244,92 @@ def main():
         x = col_x[col]
         top = grid_top + row * row_h
 
-        if row > 0:
-            rule(d, M, top - 7, W - M, HAIR, 1)
-        if col > 0:
-            d.rectangle([M + col_w + col_gap // 2 - 1, top, M + col_w + col_gap // 2, top + row_h - 14], fill=HAIR)
-
         h_f, h_lines, h_size = fit_headline(
-            d, headline, SERIF_BOLD, col_w, 2, 24, 17
+            d, headline, SERIF_BOLD, col_w, 2, 23, 17
         )
-        h_lh = int(h_size * 1.12)
+        h_lh = int(h_size * 1.1)
         body_lines = wrap(d, deck_text, s_deck_f, col_w)
-        block_h = 18 + len(h_lines) * h_lh + 7 + len(body_lines) * 18
-        y = top + max(2, (row_h - block_h) // 2 - 4)
 
-        draw_tracked(d, x, y, label, s_lab_f, RED, 1.5)
-        y += 18
+        block_h = 14 + len(h_lines) * h_lh + 6 + len(body_lines) * 17
+        y = top + max(2, (row_h - 10 - block_h) // 2)
+
+        draw_tracked(d, x, y, label, s_lab_f, RED, 1.3)
+        y += 15
 
         for line in h_lines:
             d.text((x, y), line, font=h_f, fill=INK)
             y += h_lh
-        y += 7
+        y += 6
 
         for line in body_lines:
             d.text((x, y), line, font=s_deck_f, fill=GREY)
-            y += 18
+            y += 17
 
-    # Bottom briefs strip ---------------------------------------------------
-    strip_top = 860
+    # Grid separators are drawn over the gaps, between the panels.
+    for row in range(1, rows):
+        y = grid_top + row * row_h - 5
+        rule(d, M, y, W - M, HAIR, 1)
+    divider_x = M + col_w + col_gap // 2
+    d.rectangle([divider_x, grid_top + 3, divider_x, grid_bottom - 6], fill=HAIR)
+
+    # Briefs ----------------------------------------------------------------
+    strip_top = 838
     rule(d, M, strip_top, W - M, INK, 2)
 
-    brief_f = F(SANS_BOLD, 9)
-    draw_tracked(d, M, strip_top + 7, "ALSO ON 25 NOVEMBER 2026", brief_f, RED, 1.6)
+    brief_head_f = F(SANS_BOLD, 9)
+    draw_tracked(d, M, strip_top + 7, "ALSO ON 26 NOVEMBER 2026", brief_head_f, RED, 1.6)
+    right_head = "WORLD IN BRIEF"
+    draw_tracked(
+        d,
+        W - M - tracked_w(d, right_head, brief_head_f, 1.6),
+        strip_top + 7,
+        right_head,
+        brief_head_f,
+        GREY,
+        1.6,
+    )
 
     briefs = [
-        ("SCIENCE", "Asteroid-defence test images reveal a stadium-sized impact crater."),
-        ("MARKETS", "US stocks fall further on renewed fears over artificial intelligence."),
-        ("DIPLOMACY", "A sanctions feud with North Korea closes Switzerland's Pyongyang office."),
-        ("SPACE", "A Canadian astronaut welcomes a baby born while she was aboard the space station."),
+        ("THAILAND", "Bangkok oil refinery explosion injures nine, three critically."),
+        ("EGYPT", "Motorist arrested over a tanker crash that killed 31 people."),
+        ("EUROPE", "UK and EU publish a treaty with a 10-year termination clause."),
+        ("SPACE", "Musk's plan for a million SpaceX data satellites is approved."),
+        ("MARKETS", "Shares trade mixed as storm damage and energy costs are weighed."),
+        ("INDONESIA", "Illegal gold mine flood kills 13, with 13 still missing."),
     ]
-    b_gap = 22
-    b_w = (CONTENT_W - 3 * b_gap) // 4
+    b_cols = 3
+    b_rows = 2
+    b_gap = 20
+    b_w = (CONTENT_W - (b_cols - 1) * b_gap) // b_cols
+    b_top = strip_top + 26
+    b_h = 48
     b_lab_f = F(SANS_BOLD, 9)
-    b_f = F(SERIF, 13)
+    b_f = F(SERIF, 12)
 
     for i, (label, text) in enumerate(briefs):
-        x = M + i * (b_w + b_gap)
-        if i > 0:
-            d.rectangle([x - b_gap // 2, strip_top + 6, x - b_gap // 2, 956], fill=HAIR)
-        draw_tracked(d, x, strip_top + 25, label, b_lab_f, RED, 1.4)
-        by = strip_top + 39
-        for line in wrap(d, text, b_f, b_w):
-            d.text((x, by), line, font=b_f, fill=INK)
-            by += 15
+        col = i % b_cols
+        row = i // b_cols
+        x = M + col * (b_w + b_gap)
+        y = b_top + row * b_h
+
+        if row > 0:
+            rule(d, x, y - 7, x + b_w, HAIR, 1)
+        if col > 0:
+            d.rectangle([x - b_gap // 2, y - 4,
+                         x - b_gap // 2, y + b_h - 14], fill=HAIR)
+
+        draw_tracked(d, x, y, label, b_lab_f, RED, 1.3)
+        ty = y + 13
+        for line in wrap(d, text, b_f, b_w)[:2]:
+            d.text((x, ty), line, font=b_f, fill=INK)
+            ty += 14
 
     # Footer ----------------------------------------------------------------
-    rule(d, M, 966, W - M, INK, 2)
+    rule(d, M, 962, W - M, INK, 2)
     foot_f = F(SANS_BOLD, 9)
     draw_tracked_center(
-        d, 975,
-        "THE WORLD  ·  WEDNESDAY 25 NOVEMBER 2026  ·  PAGE 1",
+        d, 971,
+        "THE WORLD  ·  THURSDAY 26 NOVEMBER 2026  ·  PAGE 1",
         foot_f, GREY, 1.6,
     )
 
